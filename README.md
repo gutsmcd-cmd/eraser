@@ -1,5 +1,7 @@
 # けしゴム / Eraser
 
+**Includes offline AI (~222 MB) / オフラインAI内蔵（約222 MB）**
+
 写真の中のいらない物を、なぞって消す。Brush over things in your photos to erase them.
 
 **For your own photos** (or photos you have the right to edit). Please don't use it to remove other people's watermarks or credits.
