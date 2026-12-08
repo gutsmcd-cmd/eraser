@@ -1,11 +1,16 @@
 import './style.css'
 import { dict, type Dict, type Lang } from './i18n'
+import { modelCard, CARD_CSS } from './modelui'
+import { cleanup } from './modelstore'
 
 const MAX = 2560 // longest side kept in memory
 const SZ = 512 // LaMa input size
 let lang: Lang = (localStorage.getItem('keshigomu-lang') as Lang) || 'en'
 let t: Dict = dict[lang]
 navigator.storage?.persist?.().catch(() => {})
+document.head.append(Object.assign(document.createElement('style'), { textContent: CARD_CSS }))
+const card = modelCard(() => lang, undefined, () => void cleanup(['keshigomu-model-v1']))
+void cleanup(['keshigomu-model-v1'])
 
 const app = document.getElementById('app')!
 const img = document.createElement('canvas') // current photo
@@ -55,7 +60,8 @@ function render() {
   app.append(file)
   if (!hasPhoto) {
     const home = $('div', 'home')
-    home.append(button('primary big', '📷 ' + t.pick, () => file.click()), $('p', 'note', '🙏 ' + t.note), $('p', 'small', t.hint))
+    card.refresh()
+    home.append(button('primary big', '📷 ' + t.pick, () => file.click()), card.el, $('p', 'note', '🙏 ' + t.note), $('p', 'small', t.hint))
     app.append(home, $('p', 'foot', t.foot))
     return
   }
@@ -75,7 +81,8 @@ function render() {
   tools.append(sl, button('', t.clearMask, () => { clearMask(); draw() }), eb,
     button('', '💾 ' + t.save, () => void save(false)))
   if ('share' in navigator) tools.append(button('', t.share, () => void save(true)))
-  app.append(bar, wrap, tools, $('p', 'small tip', t.hint), $('p', 'foot', '🙏 ' + t.note + ' ' + t.foot))
+  card.refresh()
+  app.append(bar, wrap, tools, card.el, $('p', 'small tip', t.hint), $('p', 'foot', '🙏 ' + t.note + ' ' + t.foot))
 }
 
 function clearMask() { mask.getContext('2d')!.clearRect(0, 0, mask.width, mask.height) }
@@ -155,6 +162,8 @@ async function erase() {
   const m = mc.getImageData(0, 0, SZ, SZ).data
   busy = true; render(); draw(); setStatus(t.loading)
   try {
+    if (!(await card.ready())) { setStatus(null); await card.get() }
+    setStatus(t.loading)
     const out = await run(new Uint8ClampedArray(rgba), new Uint8ClampedArray(m))
     undoStack.push(snapshot()); if (undoStack.length > 20) undoStack.shift(); redoStack = []
     const oc = new OffscreenCanvas(SZ, SZ); oc.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(out), SZ, SZ), 0, 0)

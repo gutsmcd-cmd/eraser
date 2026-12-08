@@ -32,7 +32,7 @@ export default defineConfig({
         id: MANIFEST_ID,
         name: 'Eraser',
         short_name: 'Eraser',
-        description: 'Brush over things in your photos to erase them.',
+        description: 'Brush over things in your photos to erase them. 写真の中のいらない物を、なぞって消す。',
         lang: 'en',
         dir: 'ltr',
         start_url: './',
@@ -49,8 +49,9 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,woff2}'],
-        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+        globPatterns: ['**/*.{js,mjs,css,html,svg,png,webmanifest,woff2,wasm}'],
+        globIgnores: ['models/**'],
+        maximumFileSizeToCacheInBytes: 40 * 1024 * 1024,
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
         runtimeCaching: [
