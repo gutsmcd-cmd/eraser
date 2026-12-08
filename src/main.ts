@@ -3,7 +3,7 @@ import { dict, type Dict, type Lang } from './i18n'
 
 const MAX = 2560 // longest side kept in memory
 const SZ = 512 // LaMa input size
-let lang: Lang = (localStorage.getItem('keshigomu-lang') as Lang) || 'ja'
+let lang: Lang = (localStorage.getItem('keshigomu-lang') as Lang) || 'en'
 let t: Dict = dict[lang]
 navigator.storage?.persist?.().catch(() => {})
 
