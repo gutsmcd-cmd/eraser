@@ -189,7 +189,7 @@ function redo() { const s = redoStack.pop(); if (!s) return; undoStack.push(snap
 
 async function save(share: boolean) {
   const blob: Blob = await new Promise((r) => img.toBlob((b) => r(b!), 'image/jpeg', 0.95))
-  const name = `keshigomu-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.jpg`
+  const name = `eraser-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.jpg`
   const file = new File([blob], name, { type: 'image/jpeg' })
   if (share && navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }).catch(() => {}); return }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click()
